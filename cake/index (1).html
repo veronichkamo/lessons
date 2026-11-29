@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cake Baker</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f1e9;--card:#fff;--ink:#2b2a33;--sub:#5f5c6b;--wall:#f1d9c4;--red:#c8372d;--ok:#2f7d4f;--line:#ddd3c4;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1a21;--card:#27242e;--ink:#f3eee6;--sub:#b3aebf;--wall:#4a3b3a;--line:#413c4b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1a21;--card:#27242e;--ink:#f3eee6;--sub:#b3aebf;--wall:#4a3b3a;--line:#413c4b;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Trebuchet MS","Segoe UI",Verdana,sans-serif}
+main{max-width:620px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:26px;margin:0 0 4px}
+.sub{color:var(--sub);margin:0 0 14px}
+.steps{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:12px}
+.s{background:var(--card);border:2px solid var(--line);border-radius:6px;text-align:center;font-size:13px;padding:3px 0;min-height:44px}
+.s span{display:block;font-size:17px;font-weight:700}
+.s.now{border-color:var(--red)}
+.stage{background:var(--wall);border-radius:12px;padding:8px;text-align:center}
+.stage h2{margin:2px 0 0;font-size:19px}
+svg{width:min(100%,360px);height:auto}
+.pre,.post,.x{transition:opacity .6s ease}
+.post,.x{opacity:0}
+svg.ok .post{opacity:1}
+svg.ok .pre{opacity:0}
+svg.fail .x{opacity:1}
+svg.fail .scn{filter:grayscale(.55) brightness(.85)}
+.spin{transform-box:fill-box;transform-origin:center;animation:sp 2s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.say{min-height:58px;margin:12px 0 4px;font-weight:700;font-size:20px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:16px}
+.q{font-size:21px;margin:0 0 12px}
+.opts{display:grid;gap:10px}
+button{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:12px 14px;text-align:left;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{cursor:default}
+.opts .right{border-color:var(--ok);background:rgba(47,125,79,.15)}
+.opts .wrong{border-color:var(--red);background:rgba(200,55,45,.12)}
+.go{margin-top:12px;background:var(--ink);color:var(--bg);text-align:center;width:100%;font-weight:700}
+.hide{display:none}
+@media (prefers-reduced-motion:reduce){.pre,.post,.x{transition:none}.spin{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Cake Baker</h1>
+<p class="sub">Bake a LEGO birthday cake step by step. Answer correctly to do each step well!</p>
+<div class="steps" id="steps"></div>
+<div class="stage"><svg viewBox="0 0 300 240" id="pz" role="img" aria-label="Kitchen scene"></svg><h2 id="sh"></h2></div>
+<div class="say" id="say" aria-live="polite"></div>
+<div class="card" id="card">
+<p class="q" id="q"></p>
+<div class="opts" id="opts"></div>
+<button class="go hide" id="next"></button>
+</div>
+</main>
+<script>
+function bowl(c){return '<path d="M70 150 Q70 214 150 214 Q230 214 230 150Z" fill="#e6ebf3" stroke="#9aa6bb" stroke-width="3"/><ellipse cx="150" cy="150" rx="80" ry="20" fill="#cdd5e3" stroke="#9aa6bb" stroke-width="3"/><ellipse cx="150" cy="152" rx="68" ry="14" fill="'+c+'"/>'}
+function cake(f,d,b){var s='<ellipse cx="150" cy="202" rx="112" ry="16" fill="#e8e2d6" stroke="#b9b0a0" stroke-width="3"/><path d="M90 200 L90 150 Q90 130 150 130 Q210 130 210 150 L210 200 Q150 214 90 200Z" fill="'+(b?"#4b3322":"#d9a066")+'" stroke="#a8743a" stroke-width="3"/>';
+if(f)s+='<path d="M86 150 Q86 120 150 118 Q214 120 214 150 q-12 10 -22 -2 q-10 16 -20 0 q-10 14 -22 -2 q-10 14 -22 0 q-12 12 -22 -2 q-10 8 -22 2z" fill="#7fb4e8" stroke="#3f7fc0" stroke-width="3"/>';
+if(d)s+='<rect x="100" y="88" width="8" height="28" fill="#f2b705"/><rect x="192" y="88" width="8" height="28" fill="#f2b705"/><ellipse cx="104" cy="82" rx="5" ry="8" fill="#ff9d2e"/><ellipse cx="196" cy="82" rx="5" ry="8" fill="#ff9d2e"/><rect x="126" y="108" width="48" height="20" rx="3" fill="#c8372d" stroke="#8f2119" stroke-width="2"/><rect x="134" y="102" width="11" height="7" rx="2" fill="#c8372d"/><rect x="155" y="102" width="11" height="7" rx="2" fill="#c8372d"/><rect x="136" y="90" width="28" height="18" rx="3" fill="#f2b705" stroke="#b58a00" stroke-width="2"/><rect x="141" y="84" width="8" height="6" rx="2" fill="#f2b705"/><rect x="152" y="84" width="8" height="6" rx="2" fill="#f2b705"/>';
+return s}
+// [title, common, pre, post, question, options, correct, hint]
+var S=[
+["Crack the eggs",bowl("#cdd5e3"),'<ellipse cx="150" cy="60" rx="22" ry="29" fill="#f6ecd9" stroke="#c9b48a" stroke-width="3"/>','<path d="M118 70 q15 -22 32 -4 q-14 -6 -32 4z" fill="#f6ecd9" stroke="#c9b48a" stroke-width="2"/><ellipse cx="150" cy="153" rx="32" ry="9" fill="#fff"/><circle cx="150" cy="152" r="9" fill="#f2b705"/>',"First, ___ three eggs into the bowl.",["break","breaks","breaking"],0,"Instructions use the base verb: break."],
+["Add the sugar",bowl("#cdd5e3"),'<rect x="215" y="40" width="50" height="62" rx="8" fill="#eef3fb" stroke="#9aa6bb" stroke-width="3"/><rect x="215" y="36" width="50" height="12" fill="#c8372d"/>','<path d="M112 156 Q150 124 188 156Z" fill="#fff" stroke="#dfe3ec" stroke-width="2"/>',"Add ___ sugar, but not too much.",["some","any","many"],0,"Positive sentence: some."],
+["Add the flour",bowl("#cdd5e3"),'<path d="M200 30 l50 20 l-10 55 l-50 -15z" fill="#f2e6cf" stroke="#b79d6b" stroke-width="3"/>','<path d="M100 158 Q150 98 200 158Z" fill="#fbf8f0" stroke="#e5dfcf" stroke-width="2"/><rect x="146" y="40" width="4" height="50" fill="#fbf8f0"/>',"How ___ flour do we need?",["many","much","few"],1,"Flour is uncountable: much."],
+["Mix the batter",bowl("#f0d9a0"),'<g stroke="#8a93a6" stroke-width="4" fill="none"><line x1="250" y1="30" x2="222" y2="92"/><ellipse cx="214" cy="108" rx="9" ry="17"/></g>','<g class="spin"><path d="M112 152 q38 -14 76 0 q-38 12 -76 0" stroke="#c9a85a" stroke-width="4" fill="none"/></g><g stroke="#8a93a6" stroke-width="4" fill="none"><line x1="165" y1="60" x2="152" y2="140"/><ellipse cx="150" cy="150" rx="8" ry="6"/></g>',"Mix the batter ___ it is smooth.",["during","until","for"],1,"until = up to the moment when."],
+["Bake the cake",'<rect x="40" y="30" width="220" height="180" rx="14" fill="#8d95a6" stroke="#5c6475" stroke-width="4"/><rect x="62" y="70" width="176" height="110" rx="8" fill="#2b2f3a"/><circle cx="80" cy="50" r="7" fill="#5c6475"/><circle cx="105" cy="50" r="7" fill="#5c6475"/><rect x="95" y="168" width="110" height="12" fill="#555b6b"/>','<rect x="102" y="150" width="96" height="20" rx="4" fill="#f0d9a0"/>','<rect x="62" y="70" width="176" height="110" rx="8" fill="#ff9d2e" opacity=".3"/><path d="M102 168 Q102 114 150 112 Q198 114 198 168Z" fill="#d9a066" stroke="#a8743a" stroke-width="3"/>',"Cakes ___ in an oven.",["bake","are baked","baking"],1,"Passive: are + baked."],
+["Let it cool",cake(false,false,false),'<g stroke="#9aa6bb" stroke-width="4" fill="none" stroke-linecap="round"><path d="M125 110 q-8 -12 0 -22 q8 -10 0 -20"/><path d="M150 106 q-8 -12 0 -22 q8 -10 0 -20"/><path d="M175 110 q-8 -12 0 -22 q8 -10 0 -20"/></g>','<path d="M128 70 l12 14 l30 -34" stroke="#2f7d4f" stroke-width="8" fill="none" stroke-linecap="round"/>',"If you cut the cake now, it ___ apart.",["will fall","would fall","fell"],0,"If + Present Simple, will + verb."],
+["Add the cream",cake(false,false,false),'<path d="M205 24 l34 12 l-20 56z" fill="#7fb4e8" stroke="#3f7fc0" stroke-width="3"/>','<path d="M86 150 Q86 120 150 118 Q214 120 214 150 q-12 10 -22 -2 q-10 16 -20 0 q-10 14 -22 -2 q-10 14 -22 0 q-12 12 -22 -2 q-10 8 -22 2z" fill="#7fb4e8" stroke="#3f7fc0" stroke-width="3"/>',"Is there ___ cream in the fridge?",["some","any","much"],1,"Questions: any."],
+["Decorate the cake",cake(true,false,false),'<rect x="226" y="176" width="48" height="20" rx="3" fill="#c8372d" stroke="#8f2119" stroke-width="2"/><rect x="234" y="170" width="11" height="7" rx="2" fill="#c8372d"/><rect x="255" y="170" width="11" height="7" rx="2" fill="#c8372d"/><rect x="26" y="168" width="8" height="28" fill="#f2b705"/><rect x="44" y="168" width="8" height="28" fill="#f2b705"/>','<rect x="100" y="88" width="8" height="28" fill="#f2b705"/><rect x="192" y="88" width="8" height="28" fill="#f2b705"/><ellipse cx="104" cy="82" rx="5" ry="8" fill="#ff9d2e"/><ellipse cx="196" cy="82" rx="5" ry="8" fill="#ff9d2e"/><rect x="126" y="108" width="48" height="20" rx="3" fill="#c8372d" stroke="#8f2119" stroke-width="2"/><rect x="134" y="102" width="11" height="7" rx="2" fill="#c8372d"/><rect x="155" y="102" width="11" height="7" rx="2" fill="#c8372d"/><rect x="136" y="90" width="28" height="18" rx="3" fill="#f2b705" stroke="#b58a00" stroke-width="2"/><rect x="141" y="84" width="8" height="6" rx="2" fill="#f2b705"/><rect x="152" y="84" width="8" height="6" rx="2" fill="#f2b705"/>',"This is the boy ___ birthday it is today.",["who","whose","which"],1,"whose = belonging to a person."]
+];
+var i=0,tries=0,res=[],busy=false,done=0;
+var $=function(x){return document.getElementById(x)};
+function draw(){var s=S[i];$("pz").setAttribute("class","");
+$("pz").innerHTML='<rect width="300" height="240" fill="none"/><rect y="205" width="300" height="35" fill="#a8743a"/><g class="scn">'+s[1]+'<g class="pre">'+s[2]+'</g><g class="post">'+s[3]+'</g></g><g class="x"><path d="M105 55 L195 145 M195 55 L105 145" stroke="#c8372d" stroke-width="10" stroke-linecap="round" opacity=".75"/></g>'}
+function st(c){$("pz").setAttribute("class",c)}
+function bar(){var h="";for(var k=0;k<8;k++){h+='<div class="s'+(k===i?" now":"")+'">'+(k+1)+"<span>"+(res[k]||"&nbsp;")+"</span></div>"}$("steps").innerHTML=h}
+function show(){var s=S[i];tries=0;bar();draw();$("sh").textContent="Step "+(i+1)+": "+s[0];$("say").textContent="";
+$("q").textContent=s[4];var o=$("opts");o.innerHTML="";
+s[5].forEach(function(t,k){var b=document.createElement("button");b.textContent=t;b.onclick=function(){pick(k,b)};o.appendChild(b)});
+$("next").classList.add("hide")}
+function lock(){document.querySelectorAll("#opts button").forEach(function(b){b.disabled=true})}
+function pick(k,b){if(busy)return;var s=S[i];
+if(k===s[6]){b.classList.add("right");lock();res[i]="✓";done++;st("ok");$("say").textContent=tries?"Good job! The step is fixed.":"Perfect! Step done.";fin()}
+else{b.classList.add("wrong");b.disabled=true;
+if(!tries){tries=1;st("fail");$("say").textContent="Oh no, a mistake! Hint: "+s[7]+" Try again!"}
+else{lock();document.querySelectorAll("#opts button")[s[6]].classList.add("right");res[i]="✗";st("fail");$("say").textContent="Oops. The answer: "+s[5][s[6]]+". "+s[7];fin()}}}
+function fin(){bar();var n=$("next");n.textContent=i<7?"Next step":"See my cake";n.classList.remove("hide");n.focus()}
+$("next").onclick=function(){if(i<7){i++;show()}else end()};
+function end(){var m=done===8?"A perfect cake! Great job!":done>=6?"A tasty cake! Just a few small mistakes.":done>=4?"The cake is OK, but it needs more practice.":"A tough day in the kitchen. Let’s bake again!";
+$("pz").setAttribute("class","");$("pz").innerHTML='<rect y="205" width="300" height="35" fill="#a8743a"/>'+cake(res[6]==="✓",res[7]==="✓",res[4]==="✗");
+$("sh").textContent="Your cake";$("say").textContent="Your cake is ready!";
+$("card").innerHTML='<p class="q">Score: '+done+' / 8</p><p>'+m+'</p><button class="go" id="again">Bake again</button>';
+$("again").onclick=function(){location.reload()}}
+show();
+</script>
+</body>
+</html>
