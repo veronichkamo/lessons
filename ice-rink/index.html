@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ice Rink Talk</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef3f8;--card:#fff;--ink:#1f2d44;--sub:#5a667a;--red:#c8372d;--ok:#2f7d4f;--line:#ccd6e2;--tile:#e6eef7;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a28;--card:#1d283b;--ink:#eef2f8;--sub:#a8b3c6;--line:#364560;--tile:#2a3850;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a28;--card:#1d283b;--ink:#eef2f8;--sub:#a8b3c6;--line:#364560;--tile:#2a3850;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Trebuchet MS","Segoe UI",Verdana,sans-serif}
+main{max-width:620px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:26px;margin:0 0 4px}
+.sub{color:var(--sub);margin:0 0 14px}
+.steps{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:10px}
+.s{background:var(--card);border:2px solid var(--line);border-radius:6px;text-align:center;font-size:13px;padding:3px 0;min-height:44px}
+.s span{display:block;font-size:17px;font-weight:700}
+.s.now{border-color:var(--red)}
+svg{display:block;width:100%;height:auto;border-radius:12px}
+#sk{transition:transform 1s ease-in-out}
+.bubble{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+.bubble small{display:block;color:var(--sub);font-size:14px}
+.bubble p{margin:2px 0 0;font-size:21px;font-weight:700}
+.zone{min-height:62px;border:2px dashed var(--line);border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card)}
+.zone.empty::before{content:"Tap the words to build your sentence";color:var(--sub);font-size:16px}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{font:inherit;color:var(--ink);background:var(--tile);border:2px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.zone button{background:var(--card);border-color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.main{background:var(--ink);color:var(--bg);font-weight:700;border-color:var(--ink)}
+.say{min-height:56px;margin:10px 0 4px;font-weight:700;font-size:20px}
+.good{border-color:var(--ok)!important}
+.hide{display:none}
+ol{padding-left:22px}
+li{margin:6px 0;font-size:20px}
+</style>
+</head>
+<body>
+<main>
+<h1>Ice Rink Talk</h1>
+<p class="sub">Build the sentence. Careful: there are extra words! You don’t need all the words. Every sentence takes you one step round the ice!</p>
+<div class="steps" id="steps"></div>
+<svg viewBox="0 0 300 190" id="rk" role="img" aria-label="Ice rink with a skater">
+<rect width="300" height="190" fill="#1f2d44"/>
+<path d="M0 22 Q75 52 150 22 T300 22" fill="none" stroke="#7d8aa3" stroke-width="2"/>
+<circle cx="30" cy="35" r="5" fill="#f2b705"/><circle cx="75" cy="40" r="5" fill="#c8372d"/><circle cx="115" cy="33" r="5" fill="#6fa8dc"/><circle cx="150" cy="22" r="5" fill="#f2b705"/><circle cx="190" cy="33" r="5" fill="#c8372d"/><circle cx="225" cy="40" r="5" fill="#6fa8dc"/><circle cx="270" cy="35" r="5" fill="#f2b705"/>
+<ellipse cx="150" cy="115" rx="128" ry="64" fill="#dff1fb" stroke="#8aa7bd" stroke-width="6"/>
+<ellipse cx="150" cy="115" rx="108" ry="48" fill="none" stroke="#b9d6e8" stroke-width="2" stroke-dasharray="6 6"/>
+<ellipse cx="150" cy="115" rx="64" ry="22" fill="#cfe6f5" stroke="#b9d6e8" stroke-width="2"/>
+<g id="sk"><circle cx="0" cy="-24" r="6" fill="#f0c8a0"/><rect x="-6" y="-31" width="12" height="5" rx="2" fill="#c8372d"/><rect x="-6" y="-18" width="12" height="16" rx="4" fill="#3f7fc0"/><path d="M-6 -14 L-12 -6 M6 -14 L12 -6" stroke="#3f7fc0" stroke-width="3" stroke-linecap="round"/><path d="M-3 -2 L-3 7 M3 -2 L3 7" stroke="#2b2f3a" stroke-width="3"/><path d="M-8 9 L0 9 M0 9 L8 9" stroke="#8d95a6" stroke-width="3" stroke-linecap="round"/></g>
+</svg>
+<div class="bubble"><small id="who"></small><p id="clerk"></p></div>
+<div class="zone empty" id="zone" aria-live="polite"></div>
+<p class="sub" id="note"><b>Careful!</b> There are extra words. You don’t need all of them.</p>
+<div class="tiles" id="tiles"></div>
+<div class="row" id="ctl"><button class="main" id="chk">Check</button><button id="clr">Clear</button></div>
+<div class="row hide" id="ctl2"><button id="lst">Listen</button><button class="main" id="said">Next</button></div>
+<div class="say" id="say" aria-live="polite"></div>
+<div id="end" class="hide"></div>
+</main>
+<script>
+// [who, line, answers, tiles]
+var R=[
+["Ticket desk · Clerk","Welcome to the City Ice Rink! How can I help you?",["I want two tickets, please.","I would like two tickets, please."],["I","want","would","like","two","tickets,","please.","a"]],
+["Ticket desk · Clerk","That’s eight euros per person. Anything else?",["Yes, I want skates, please.","I want skates, please."],["Yes,","I","want","skates,","please.","a"]],
+["Skate rental · Clerk","Of course! What size are you?",["My size is forty-three."],["My","size","is","forty-three.","are"]],
+["Skate rental · Clerk","Here are your skates. Would you like a helmet? It’s free.",["Yes, please. I want a helmet."],["Yes,","please.","I","want","a","helmet.","the"]],
+["Lockers · Clerk","Great! Anything else?",["Where can I put my bag?"],["Where","can","I","put","my","bag?","is"]],
+["Lockers · Clerk","Yes, of course. A locker costs one euro. Enjoy the ice!",["Thank you. Have a nice day!","Thanks. Have a nice day!"],["Thank","you.","Thanks.","Have","a","nice","day!","good"]],
+["On the ice · Your friend","I’m too nervous to try. I’m a total beginner.",["Don’t worry. I can help you."],["Don’t","worry.","I","can","help","you.","can’t"]],
+["On the ice · Your friend","Brr, I’m cold!",["Let’s drink hot chocolate."],["Let’s","drink","hot","chocolate.","go"]]
+];
+var i=0,tries=0,placed=[],mine=[],first=0,res=[];
+var $=function(x){return document.getElementById(x)};
+function norm(a){return a.join(" ").toLowerCase()}
+function shuffle(a){a=a.slice();for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=a[k];a[k]=a[j];a[j]=t}return a}
+function bar(){var h="";for(var k=0;k<8;k++)h+='<div class="s'+(k===i?" now":"")+'">'+(k+1)+"<span>"+(res[k]||"&nbsp;")+"</span></div>";$('steps').innerHTML=h}
+function skate(k){var a=Math.PI+k*(2*Math.PI/8),x=150+118*Math.cos(a),y=115+56*Math.sin(a);$('sk').style.transform="translate("+x+"px,"+y+"px)"}
+function draw(){var z=$('zone');z.innerHTML="";z.className="zone"+(placed.length?"":" empty");placed.forEach(function(w,k){var b=document.createElement("button");b.textContent=w;b.onclick=function(){if(!locked){placed.splice(k,1);draw();tiles()}};z.appendChild(b)})}
+var locked=false;
+function tiles(){var t=$('tiles');t.innerHTML="";var used=placed.slice();R[i].tl.forEach(function(w){var b=document.createElement("button");b.textContent=w;var u=used.indexOf(w);if(u>-1){used.splice(u,1);b.disabled=true}
+b.onclick=function(){if(!locked){placed.push(w);draw();tiles()}};t.appendChild(b)})}
+function show(){var r=R[i];tries=0;locked=false;placed=[];r.tl=shuffle(r[3]);bar();skate(i);
+$('who').textContent=r[0];$('clerk').textContent="“"+r[1]+"”";$('say').textContent="Build your answer.";
+$('ctl').classList.remove("hide");$('ctl2').classList.add("hide");draw();tiles()}
+$('clr').onclick=function(){if(!locked){placed=[];draw();tiles()}};
+$('chk').onclick=function(){if(locked)return;var r=R[i],ok=r[2].some(function(a){return a.toLowerCase()===norm(placed)});
+if(!placed.length){$('say').textContent="Tap some words first.";return}
+if(ok){win(norm(placed)===r[2][0].toLowerCase()||true)}
+else if(!tries){tries=1;$('say').textContent="Not quite. Hint: your sentence can start with “"+r[2][0].split(" ")[0]+"”. Try again!"}
+else{placed=r[2][0].split(" ");mine[i]=r[2][0];res[i]="•";locked=true;draw();tiles();$('say').textContent="Here is a good answer. Click Next.";speakStep()}}
+function win(){var r=R[i];locked=true;mine[i]=placed.join(" ");res[i]=tries?"•":"✓";if(!tries)first++;
+$('zone').classList.add("good");$('say').textContent=(tries?"Good! ":"Perfect! ")+"Click Next.";skate(i+1);speakStep()}
+function speakStep(){bar();$('ctl').classList.add("hide");$('ctl2').classList.remove("hide");$('said').textContent=i<7?"Next":"Finish"}
+$('lst').onclick=function(){try{var u=new SpeechSynthesisUtterance(mine[i]);u.lang="en-GB";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+$('said').onclick=function(){if(i<7){i++;show()}else end()};
+function end(){bar();$('ctl2').classList.add("hide");$('zone').className="hide";$('tiles').className="hide";$('note').className="hide";$('steps').className="steps";
+$('who').textContent="At the rink";$('clerk').textContent="You skated a full lap!";
+var h='<p class="say">Sentences you built without a hint: '+first+' / 8</p><p>Your conversation:</p><ol>';
+for(var k=0;k<8;k++)h+="<li>"+mine[k]+"</li>";
+h+='</ol><div class="row"><button class="main" id="again">Play again</button></div>';
+$('say').textContent="";$('end').innerHTML=h;$('end').className="";$('again').onclick=function(){location.reload()}}
+show();
+</script>
+</body>
+</html>
